@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useContext } from 'react';
 import { Task } from '@/components/Task';
 import { TodoArea, FocusArea, CompletedArea } from '@/components/areas';
-import { PlusIcon } from '@/assets/icons/PlusIcon';
+import { PlusIcon } from '@/assets/icons';
 import { api } from '@/services/api';
 import AuthContext from '@/context/AuthContext';
 import {
@@ -12,6 +12,7 @@ import {
   useSensor,
   PointerSensor,
 } from '@dnd-kit/core';
+
 export const Todo = () => {
   const { user } = useContext(AuthContext);
   const [tasks, setTasks] = useState([]);
@@ -19,6 +20,7 @@ export const Todo = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeId, setActiveId] = useState(null);
+  const [activeDropZone, setActiveDropZone] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -43,8 +45,10 @@ export const Todo = () => {
       },
     })
   );
+
   const handleDragStart = (event) => {
     setActiveId(event.active.id);
+    setActiveDropZone(null);
   };
 
   const handleDragEnd = (event) => {
@@ -86,7 +90,17 @@ export const Todo = () => {
     }
 
     setActiveId(null);
+    setActiveDropZone(null);
   };
+
+  const handleDragOver = (event) => {
+    setActiveDropZone(event.over.id);
+  };
+
+  const handleDragLeave = () => {
+    setActiveDropZone(null);
+  };
+
   const handleOpen = () => {
     setModalOpen(true);
     setTimeout(() => inputRef.current?.focus(), 100);
@@ -148,12 +162,49 @@ export const Todo = () => {
     }
   };
 
+  const updateTask = async (id, updates) => {
+    try {
+      const response = await api.updateTask(id, updates);
+      if (response) {
+        setTasks((prev) =>
+          prev.map((task) => {
+            if (task.id === id) {
+              return { ...task, ...updates };
+            }
+            return task;
+          })
+        );
+      }
+    } catch (err) {
+      console.error('Update task error:', err);
+      setError('Failed to update task');
+    }
+  };
+
+  const setFocusTask = async (id) => {
+    try {
+      const response = await api.updateTask(id, { status: 'focus' });
+      if (response) {
+        setTasks((prev) =>
+          prev.map((task) => {
+            if (task.id === id) {
+              return { ...task, status: 'focus' };
+            }
+            return task;
+          })
+        );
+      }
+    } catch (err) {
+      console.error('Failed to set task to focus:', err);
+    }
+  };
+
   if (loading) {
     return <div className="loading loading-spinner loading-lg"></div>;
   }
 
   return (
-    <div className="todo md:w-2/4 border border-gray-400/30 p-6 rounded-xl shadow-sm">
+    <div className="todo md:w-2/4 border border-gray-400/30 p-4 md:p-6 rounded-xl shadow-sm">
       {error && <div className="alert alert-error mb-4">{error}</div>}
       <div className="todo__header flex justify-between">
         <h2 className="todo__title text-2xl mb-6">Todo</h2>
@@ -179,6 +230,8 @@ export const Todo = () => {
       <DndContext
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
         collisionDetection={closestCenter}
         sensors={sensors}
       >
@@ -186,21 +239,25 @@ export const Todo = () => {
           tasks={tasks.filter((task) => task.status === 'focus')}
           onToggleCompleted={toggleCompleted}
           onDeleteTask={deleteTask}
+          onUpdateTask={updateTask}
+          setFocusTask={setFocusTask}
+          isActive={activeDropZone === 'focus-area'}
         />
-        <hr className="border-gray-400/30 mb-6" />
-
         <TodoArea
           tasks={tasks.filter((task) => task.status === 'todo')}
           onToggleCompleted={toggleCompleted}
           onDeleteTask={deleteTask}
+          onUpdateTask={updateTask}
+          setFocusTask={setFocusTask}
+          isActive={activeDropZone === 'todo-area'}
         />
-
-        <hr className="border-gray-400/30 mb-6" />
-
         <CompletedArea
           tasks={tasks.filter((task) => task.status === 'completed')}
           onToggleCompleted={toggleCompleted}
           onDeleteTask={deleteTask}
+          onUpdateTask={updateTask}
+          setFocusTask={setFocusTask}
+          isActive={activeDropZone === 'completed-area'}
         />
 
         <DragOverlay>
@@ -209,6 +266,7 @@ export const Todo = () => {
               task={tasks.find((t) => t.id.toString() === activeId)}
               toggleCompleted={() => {}}
               deleteTask={() => {}}
+              updateTask={updateTask}
             />
           ) : null}
         </DragOverlay>

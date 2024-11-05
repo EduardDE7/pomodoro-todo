@@ -5,7 +5,7 @@ import { useContext } from 'react';
 export const Settings = () => {
   const settings = useContext(SettingsContext);
   return (
-    <div className="settings w-full p-6 border shadow-sm border-gray-400/30 rounded-xl">
+    <div className="settings w-full p-4 md:p-6 border shadow-sm border-gray-400/30 rounded-xl">
       <h2 className="settings__title text-2xl mb-6">Settings</h2>
       <div className="settings__controls flex flex-col sm:flex-row gap-5 sm:gap-14 justify-center mb-8">
         <div className="settings__session flex flex-col gap-4 w-full">

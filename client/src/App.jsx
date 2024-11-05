@@ -59,7 +59,7 @@ const App = () => {
 
   return (
     <AuthContext.Provider value={{ user, setUser, handleLogout }}>
-      <div className="app flex flex-col min-h-screen max-w-screen-lg mx-auto p-4 md:p-8 font-semibold">
+      <div className="app flex flex-col min-h-screen max-w-screen-lg mx-auto p-2 sm:p-8 font-semibold">
         <header className="app__header flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
           <h1 className="app__title text-red-400 text-3xl">Pomodoro</h1>
           <div className="app__controls flex gap-3">
@@ -126,6 +126,6 @@ const App = () => {
       </div>
     </AuthContext.Provider>
   );
-}
+};
 
 export default App;

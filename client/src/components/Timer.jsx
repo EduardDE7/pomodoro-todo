@@ -1,9 +1,6 @@
-import { PlayIcon } from '@/assets/icons/PlayIcon';
 import { useContext, useState, useEffect, useRef } from 'react';
 import SettingsContext from '@/context/SettingsContext';
-import { PauseIcon } from '@/assets/icons/PauseIcon';
-import { ResetIcon } from '@/assets/icons/ResetIcon';
-import { SettingsIcon } from '@/assets/icons/SettingsIcon';
+import { PlayIcon, PauseIcon, ResetIcon, SettingsIcon } from '@/assets/icons';
 import { classNames } from '@/utils/classNames';
 
 export const Timer = () => {
@@ -22,7 +19,7 @@ export const Timer = () => {
   const tick = () => {
     secondsLeftRef.current--;
     setSecondsLeft(secondsLeftRef.current);
-  }
+  };
 
   const switchMode = () => {
     const nextMode = modeRef.current === 'session' ? 'break' : 'session';
@@ -36,7 +33,7 @@ export const Timer = () => {
 
     setSecondsLeft(nextSeconds);
     secondsLeftRef.current = nextSeconds;
-  }
+  };
 
   useEffect(() => {
     secondsLeftRef.current = settings.sessionMinutes * 60;
@@ -66,7 +63,7 @@ export const Timer = () => {
   if (seconds < 10) seconds = '0' + seconds;
 
   return (
-    <div className="timer p-6 border shadow-sm md:w-2/4 border-gray-400/30 rounded-xl">
+    <div className="timer p-4 md:p-6 border shadow-sm md:w-2/4 border-gray-400/30 rounded-xl">
       <h2 className="timer__title mb-6 text-2xl">Timer</h2>
       <hr className="mb-6 border-gray-400/30" />
       <div className="timer__controls flex items-center justify-between mb-16">

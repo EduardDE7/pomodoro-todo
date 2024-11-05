@@ -29,8 +29,8 @@ export const Auth = ({ onLogin }) => {
   };
 
   return (
-    <div className="auth-form-wrapper flex-1 flex justify-center items-center">
-      <div className="auth-form p-6 w-full max-w-[600px] border shadow-sm border-gray-400/30 rounded-xl">
+    <div className="auth-form-wrapper flex-1 flex flex-col md:justify-center items-center">
+      <div className="auth-form p-4 md:p-6 w-full max-w-[600px] border shadow-sm border-gray-400/30 rounded-xl">
         <h2 className="text-2xl mb-6">{isLogin ? 'Login' : 'Register'}</h2>
         {error && <div className="alert alert-error mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
