@@ -1,10 +1,10 @@
-import { PlayIcon } from '../assets/icons/PlayIcon';
+import { PlayIcon } from '@/assets/icons/PlayIcon';
 import { useContext, useState, useEffect, useRef } from 'react';
-import SettingsContext from '../context/SettingsContext';
-import { PauseIcon } from '../assets/icons/PauseIcon';
-import { ResetIcon } from '../assets/icons/ResetIcon';
-import { SettingsIcon } from '../assets/icons/SettingsIcon';
-import { classNames } from '../utils/classNames';
+import SettingsContext from '@/context/SettingsContext';
+import { PauseIcon } from '@/assets/icons/PauseIcon';
+import { ResetIcon } from '@/assets/icons/ResetIcon';
+import { SettingsIcon } from '@/assets/icons/SettingsIcon';
+import { classNames } from '@/utils/classNames';
 
 export const Timer = () => {
   const settings = useContext(SettingsContext);
@@ -19,12 +19,12 @@ export const Timer = () => {
 
   const isSession = mode === 'session';
 
-  function tick() {
+  const tick = () => {
     secondsLeftRef.current--;
     setSecondsLeft(secondsLeftRef.current);
   }
 
-  function switchMode() {
+  const switchMode = () => {
     const nextMode = modeRef.current === 'session' ? 'break' : 'session';
     const nextSeconds =
       (nextMode === 'session'
@@ -37,6 +37,7 @@ export const Timer = () => {
     setSecondsLeft(nextSeconds);
     secondsLeftRef.current = nextSeconds;
   }
+
   useEffect(() => {
     secondsLeftRef.current = settings.sessionMinutes * 60;
     setSecondsLeft(secondsLeftRef.current);
@@ -65,15 +66,15 @@ export const Timer = () => {
   if (seconds < 10) seconds = '0' + seconds;
 
   return (
-    <div className="p-6 border shadow-sm md:w-2/4 border-gray-400/30 rounded-xl">
-      <h2 className="mb-6 text-2xl">Timer</h2>
+    <div className="timer p-6 border shadow-sm md:w-2/4 border-gray-400/30 rounded-xl">
+      <h2 className="timer__title mb-6 text-2xl">Timer</h2>
       <hr className="mb-6 border-gray-400/30" />
-      <div className="flex items-center justify-between mb-16">
+      <div className="timer__controls flex items-center justify-between mb-16">
         <p className="text-lg">Mode:</p>
         <button
           onClick={() => switchMode()}
           className={classNames(
-            'btn btn-sm btn-outline',
+            'btn btn-outline',
             isSession ? 'btn-accent' : 'btn-warning'
           )}
         >
@@ -84,7 +85,7 @@ export const Timer = () => {
         <p className="text-lg">Pause Mode:</p>
         <button className="btn btn-sm btn-outline btn-warning">Long</button>
       </div> */}
-      <div className="flex justify-center mb-6">
+      <div className="timer__progress flex justify-center mb-6">
         <div
           className={classNames(
             'radial-progress text-5xl',
@@ -100,7 +101,7 @@ export const Timer = () => {
           {minutes + ':' + seconds}
         </div>
       </div>
-      <div className="flex justify-center gap-4">
+      <div className="timer__actions flex justify-center gap-4 mb-6">
         <button
           onClick={() => settings.setShowSettings(true)}
           className="btn btn-circle"

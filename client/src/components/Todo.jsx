@@ -1,0 +1,247 @@
+import { useState, useRef, useEffect, useContext } from 'react';
+import { Task } from '@/components/Task';
+import { TodoArea, FocusArea, CompletedArea } from '@/components/areas';
+import { PlusIcon } from '@/assets/icons/PlusIcon';
+import { api } from '@/services/api';
+import AuthContext from '@/context/AuthContext';
+import {
+  DndContext,
+  DragOverlay,
+  closestCenter,
+  useSensors,
+  useSensor,
+  PointerSensor,
+} from '@dnd-kit/core';
+export const Todo = () => {
+  const { user } = useContext(AuthContext);
+  const [tasks, setTasks] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [activeId, setActiveId] = useState(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    loadTasks();
+  }, [user]);
+
+  const loadTasks = async () => {
+    try {
+      const tasksData = await api.getTasks(user.user_id);
+      setTasks(Array.isArray(tasksData) ? tasksData : []);
+    } catch (err) {
+      setError('Failed to load tasks');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
+  const handleDragStart = (event) => {
+    setActiveId(event.active.id);
+  };
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const task = tasks.find((t) => t.id.toString() === active.id);
+      let newStatus = task.status;
+
+      switch (over.id) {
+        case 'focus-area':
+          newStatus = 'focus';
+          break;
+        case 'todo-area':
+          newStatus = 'todo';
+          break;
+        case 'completed-area':
+          newStatus = 'completed';
+          break;
+        default:
+          break;
+      }
+
+      if (newStatus !== task.status) {
+        setTasks((prev) =>
+          prev.map((t) => {
+            if (t.id.toString() === active.id) {
+              return { ...t, status: newStatus };
+            }
+            return t;
+          })
+        );
+
+        api.updateTask(task.id, { status: newStatus }).catch((err) => {
+          setError('Failed to update task status');
+          setTasks((prev) => [...prev]);
+        });
+      }
+    }
+
+    setActiveId(null);
+  };
+  const handleOpen = () => {
+    setModalOpen(true);
+    setTimeout(() => inputRef.current?.focus(), 100);
+  };
+
+  const addTask = async (e) => {
+    e.preventDefault();
+    const taskName = e.target.task.value;
+    if (!taskName.trim()) return;
+
+    const newTask = {
+      title: taskName,
+      description: '',
+      status: 'todo',
+      position: tasks.length,
+    };
+
+    try {
+      const response = await api.createTask(newTask);
+      if (response.id) {
+        setTasks((prev) => [...prev, response]);
+        e.target.task.value = '';
+        setModalOpen(false);
+      }
+    } catch (err) {
+      setError('Failed to add task');
+    }
+  };
+
+  const toggleCompleted = async (id) => {
+    try {
+      const task = tasks.find((t) => t.id === id);
+      const newStatus = task.status === 'completed' ? 'todo' : 'completed';
+
+      const response = await api.updateTask(id, { status: newStatus });
+
+      if (response) {
+        setTasks((prev) =>
+          prev.map((task) => {
+            if (task.id === id) {
+              return { ...task, status: newStatus };
+            }
+            return task;
+          })
+        );
+      }
+    } catch (err) {
+      console.error('Update task error:', err);
+      setError('Failed to update task');
+    }
+  };
+
+  const deleteTask = async (id) => {
+    try {
+      await api.deleteTask(id);
+      setTasks((prev) => prev.filter((task) => task.id !== id));
+    } catch (err) {
+      setError('Failed to delete task');
+    }
+  };
+
+  if (loading) {
+    return <div className="loading loading-spinner loading-lg"></div>;
+  }
+
+  return (
+    <div className="todo md:w-2/4 border border-gray-400/30 p-6 rounded-xl shadow-sm">
+      {error && <div className="alert alert-error mb-4">{error}</div>}
+      <div className="todo__header flex justify-between">
+        <h2 className="todo__title text-2xl mb-6">Todo</h2>
+        <div className="todo__stats">
+          {tasks.length > 0 && <p>Total tasks: {tasks.length}</p>}
+          {tasks.length > 0 && (
+            <p>
+              Completed tasks:{' '}
+              {tasks.filter((task) => task.status === 'completed').length}
+            </p>
+          )}
+        </div>
+      </div>
+      <hr className="border-gray-400/30 mb-6" />
+
+      <button
+        className="todo__add-btn btn btn-block btn-outline btn-info mb-6"
+        onClick={handleOpen}
+      >
+        Add task
+      </button>
+
+      <DndContext
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        collisionDetection={closestCenter}
+        sensors={sensors}
+      >
+        <FocusArea
+          tasks={tasks.filter((task) => task.status === 'focus')}
+          onToggleCompleted={toggleCompleted}
+          onDeleteTask={deleteTask}
+        />
+        <hr className="border-gray-400/30 mb-6" />
+
+        <TodoArea
+          tasks={tasks.filter((task) => task.status === 'todo')}
+          onToggleCompleted={toggleCompleted}
+          onDeleteTask={deleteTask}
+        />
+
+        <hr className="border-gray-400/30 mb-6" />
+
+        <CompletedArea
+          tasks={tasks.filter((task) => task.status === 'completed')}
+          onToggleCompleted={toggleCompleted}
+          onDeleteTask={deleteTask}
+        />
+
+        <DragOverlay>
+          {activeId ? (
+            <Task
+              task={tasks.find((t) => t.id.toString() === activeId)}
+              toggleCompleted={() => {}}
+              deleteTask={() => {}}
+            />
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      <dialog
+        id="my_modal_1"
+        className={`modal ${modalOpen ? 'modal-open' : ''}`}
+      >
+        <div className="modal-box">
+          <form method="dialog">
+            <button
+              onClick={() => setModalOpen(false)}
+              className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+            >
+              ✕
+            </button>
+          </form>
+          <h3 className="font-bold text-lg">New Task</h3>
+          <form className="flex gap-4 py-5" onSubmit={addTask}>
+            <input
+              type="text"
+              name="task"
+              ref={inputRef}
+              placeholder="Type here"
+              className="todo__input input input-bordered input-info w-full"
+            />
+            <button className="todo__submit-btn btn btn-info btn-square">
+              <PlusIcon />
+            </button>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  );
+};
