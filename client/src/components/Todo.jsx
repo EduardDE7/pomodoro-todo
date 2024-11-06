@@ -10,18 +10,19 @@ import {
   closestCenter,
   useSensors,
   useSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
 } from '@dnd-kit/core';
 
 export const Todo = () => {
   const { user } = useContext(AuthContext);
   const [tasks, setTasks] = useState([]);
-  const [modalOpen, setModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeId, setActiveId] = useState(null);
   const [activeDropZone, setActiveDropZone] = useState(null);
   const inputRef = useRef(null);
+  const modalRef = useRef(null);
 
   useEffect(() => {
     loadTasks();
@@ -39,9 +40,15 @@ export const Todo = () => {
   };
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(TouchSensor, {
       activationConstraint: {
-        distance: 8,
+        // delay: 250,
+        tolerance: 5,
+      },
+    }),
+    useSensor(MouseSensor, {
+      activationConstraint: {
+        distance: 10,
       },
     })
   );
@@ -101,8 +108,8 @@ export const Todo = () => {
     setActiveDropZone(null);
   };
 
-  const handleOpen = () => {
-    setModalOpen(true);
+  const openAddTaskModal = () => {
+    modalRef.current.showModal();
     setTimeout(() => inputRef.current?.focus(), 100);
   };
 
@@ -123,11 +130,11 @@ export const Todo = () => {
       if (response.id) {
         setTasks((prev) => [...prev, response]);
         e.target.task.value = '';
-        setModalOpen(false);
       }
     } catch (err) {
       setError('Failed to add task');
     }
+    modalRef.current.close();
   };
 
   const toggleCompleted = async (id) => {
@@ -220,13 +227,6 @@ export const Todo = () => {
       </div>
       <hr className="border-gray-400/30 mb-6" />
 
-      <button
-        className="todo__add-btn btn btn-block btn-outline btn-info mb-6"
-        onClick={handleOpen}
-      >
-        Add task
-      </button>
-
       <DndContext
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
@@ -249,6 +249,7 @@ export const Todo = () => {
           onDeleteTask={deleteTask}
           onUpdateTask={updateTask}
           setFocusTask={setFocusTask}
+          openAddTaskModal={openAddTaskModal}
           isActive={activeDropZone === 'todo-area'}
         />
         <CompletedArea
@@ -272,16 +273,10 @@ export const Todo = () => {
         </DragOverlay>
       </DndContext>
 
-      <dialog
-        id="my_modal_1"
-        className={`modal ${modalOpen ? 'modal-open' : ''}`}
-      >
+      <dialog ref={modalRef} id="new-task-modal" className="modal">
         <div className="modal-box">
           <form method="dialog">
-            <button
-              onClick={() => setModalOpen(false)}
-              className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-            >
+            <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">
               ✕
             </button>
           </form>
@@ -299,6 +294,9 @@ export const Todo = () => {
             </button>
           </form>
         </div>
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
       </dialog>
     </div>
   );

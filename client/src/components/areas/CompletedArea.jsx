@@ -14,29 +14,31 @@ export const CompletedArea = ({
   });
 
   return (
-    <div
-      ref={setNodeRef}
-      className={`todo__completed mb-6 py-4 px-2 rounded-lg ${
-        isActive ? 'border-2 border-green-500' : ''
-      }`}
-    >
-      <h3 className="todo__completed-title text-lg mb-4">Completed:</h3>
-      {tasks.length > 0 ? (
-        <ul className="flex flex-col gap-3">
-          {tasks.map((task) => (
-            <Task
-              key={task.id}
-              task={task}
-              toggleCompleted={() => onToggleCompleted(task.id)}
-              deleteTask={() => onDeleteTask(task.id)}
-              updateTask={onUpdateTask}
-              setFocusTask={setFocusTask}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-gray-500">No completed tasks</p>
-      )}
+    <div className="area">
+      <h3 className="area__title text-lg mb-1">Completed:</h3>
+      <div
+        ref={setNodeRef}
+        className={`area__container py-4 px-2 rounded-lg ${
+          isActive ? 'border-2 border-green-500' : ''
+        }`}
+      >
+        {tasks.length > 0 ? (
+          <ul className="area__task-list flex flex-col gap-3">
+            {tasks.map((task) => (
+              <Task
+                key={task.id}
+                task={task}
+                toggleCompleted={() => onToggleCompleted(task.id)}
+                deleteTask={() => onDeleteTask(task.id)}
+                updateTask={onUpdateTask}
+                setFocusTask={setFocusTask}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="area__empty text-gray-500">No completed tasks</p>
+        )}
+      </div>
     </div>
   );
 };

@@ -5,7 +5,6 @@ import { classNames } from '@/utils/classNames';
 import {
   DeleteIcon,
   EditIcon,
-  CompleteIcon,
   MoreIcon,
   FocusIcon,
   DragIcon,
@@ -93,16 +92,16 @@ export const Task = ({
     <li
       ref={setNodeRef}
       style={style}
-      className="task flex items-baseline justify-between gap-4 bg-base-200 py-3 px-1 rounded-lg"
+      className="task flex items-center justify-between gap-[10px] bg-base-200 py-3 px-1 rounded-lg cursor-default"
       {...attributes}
     >
-      <div className="flex items-center">
-        <button
-          className="btn btn-square btn-ghost hover:bg-transparent drag-icon cursor-move"
-          {...listeners}
-        >
-          <DragIcon />
-        </button>
+      <button
+        className="btn btn-square btn-ghost hover:bg-transparent drag-icon cursor-move"
+        {...listeners}
+      >
+        <DragIcon />
+      </button>
+      <div className="flex-1 flex items-center gap-[10px]">
         <input
           type="checkbox"
           checked={task.status === 'completed'}
@@ -110,41 +109,30 @@ export const Task = ({
           className="task__checkbox checkbox checkbox-success"
           data-no-drag
         />
-      </div>
-      {isEditing ? (
-        <input
-          type="text"
-          value={editedTitle}
-          onChange={(e) => setEditedTitle(e.target.value)}
-          onBlur={handleSave}
-          onKeyDown={handleKeyDown}
-          className="task__input input input-ghost flex-1 -translate-y-[6px] focus:outline-none focus:ring-0 focus:border-none p-0"
-          autoFocus
-          data-no-drag
-        />
-      ) : (
-        <p
-          className={classNames(
-            'task__name flex-1 w-10 overflow-hidden -translate-y-[6px] cursor-default',
-            task.status === 'completed'
-              ? 'line-through decoration-green-500 text-gray-500/70'
-              : ''
-          )}
-        >
-          {task.title}
-        </p>
-      )}
-      {isEditing && (
-        <li>
-          <button
-            className="task__complete-btn btn btn-square btn-outline btn-success"
-            onClick={handleSave}
+        {isEditing ? (
+          <input
+            type="text"
+            value={editedTitle}
+            onChange={(e) => setEditedTitle(e.target.value)}
+            onBlur={handleSave}
+            onKeyDown={handleKeyDown}
+            className="task__input input input-ghost w-full focus:outline-none focus:ring-0 focus:border-none p-1"
+            autoFocus
             data-no-drag
+          />
+        ) : (
+          <p
+            className={classNames(
+              'task__name flex-1 w-10 overflow-hidden',
+              task.status === 'completed'
+                ? 'line-through decoration-green-500 text-gray-500/70'
+                : ''
+            )}
           >
-            <CompleteIcon />
-          </button>
-        </li>
-      )}
+            {task.title}
+          </p>
+        )}
+      </div>
       <div className="task__actions flex gap-2">
         <div className="dropdown dropdown-end">
           <label
@@ -155,11 +143,11 @@ export const Task = ({
           </label>
           <ul
             tabIndex={0}
-            className="dropdown-content menu gap-1 py-2 shadow bg-base-100 rounded-box w-32 z-50"
+            className="dropdown-content menu gap-1 py-2 shadow bg-base-100 rounded-lg w-fit z-50"
           >
             <li>
               <button
-                className="task__focus-btn btn btn-sm btn-outline btn-info"
+                className="task__focus-btn px-2"
                 onClick={handleFocus}
                 data-no-drag
               >
@@ -169,7 +157,7 @@ export const Task = ({
             </li>
             <li>
               <button
-                className="task__edit-btn btn btn-sm btn-outline btn-warning"
+                className="task__edit-btn px-2"
                 onClick={handleEdit}
                 data-no-drag
               >
@@ -179,7 +167,7 @@ export const Task = ({
             </li>
             <li>
               <button
-                className="task__delete-btn btn btn-sm btn-error"
+                className="task__delete-btn text-error px-2"
                 onClick={handleDelete}
                 data-no-drag
               >

@@ -1,5 +1,5 @@
 <?php
-include_once '../headers.php';
+include_once '../../config/cors.php';
 
 session_start();
 session_destroy();

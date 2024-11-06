@@ -71,7 +71,7 @@ export const Timer = () => {
         <button
           onClick={() => switchMode()}
           className={classNames(
-            'btn btn-outline',
+            'btn btn-sm btn-outline',
             isSession ? 'btn-accent' : 'btn-warning'
           )}
         >

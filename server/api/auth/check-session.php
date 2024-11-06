@@ -1,5 +1,5 @@
 <?php
-include_once '../headers.php';
+include_once '../../config/cors.php';
 include_once '../../utils/SessionManager.php';
 
 session_start();
