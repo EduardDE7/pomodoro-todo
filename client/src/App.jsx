@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Timer } from '@/components/Timer';
-import { Todo } from '@/components/Todo';
-import { Settings } from '@/components/Settings';
-import { SettingsIcon } from '@/assets/icons/SettingsIcon';
-import { HomeIcon } from '@/assets/icons/HomeIcon';
-import { LogoutIcon } from '@/assets/icons/LogoutIcon';
-import { ThemeSwitcher } from '@/components/Theme-switcher';
-import { Auth } from '@/components/Auth';
+import { Auth, Settings, ThemeSwitcher, Timer, Todo } from '@/components';
+import { SettingsIcon, HomeIcon, LogoutIcon } from '@/assets/icons';
 import { api } from '@/services/api';
 import SettingsContext from '@/context/SettingsContext';
 import AuthContext from '@/context/AuthContext';

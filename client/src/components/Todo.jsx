@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useContext } from 'react';
-import { Task } from '@/components/Task';
+import { Task } from '@/components';
 import { TodoArea, FocusArea, CompletedArea } from '@/components/areas';
 import { PlusIcon } from '@/assets/icons';
 import { api } from '@/services/api';

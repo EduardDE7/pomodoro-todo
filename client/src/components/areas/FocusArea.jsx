@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { Task } from '@/components/Task';
+import { Task } from '@/components';
 
 export const FocusArea = ({
   tasks,

@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
-import { Task } from '@/components/Task';
-import { PlusIcon } from '@/assets/icons';
+import { Task } from '@/components';
+
 export const TodoArea = ({
   tasks,
   onToggleCompleted,
