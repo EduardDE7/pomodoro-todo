@@ -1,6 +1,7 @@
 import { BackIcon } from '@/assets/icons/BackIcon';
 import SettingsContext from '@/context/SettingsContext';
 import { useContext } from 'react';
+import { Link } from 'react-router-dom';
 
 export const Settings = () => {
   const settings = useContext(SettingsContext);
@@ -31,13 +32,10 @@ export const Settings = () => {
           />
         </div>
       </div>
-      <button
-        onClick={() => settings.setShowSettings(false)}
-        className="settings__back-btn btn btn-outline btn-secondary"
-      >
+      <Link to="/" className="settings__back-btn btn btn-outline btn-secondary">
         <BackIcon />
         Back
-      </button>
+      </Link>
     </div>
   );
 };

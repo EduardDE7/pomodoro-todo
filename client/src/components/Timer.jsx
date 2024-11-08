@@ -2,6 +2,7 @@ import { useContext, useState, useEffect, useRef } from 'react';
 import SettingsContext from '@/context/SettingsContext';
 import { PlayIcon, PauseIcon, ResetIcon, SettingsIcon } from '@/assets/icons';
 import { classNames } from '@/utils/classNames';
+import { Link } from 'react-router-dom';
 
 export const Timer = () => {
   const settings = useContext(SettingsContext);
@@ -99,12 +100,9 @@ export const Timer = () => {
         </div>
       </div>
       <div className="timer__actions flex justify-center gap-4 mb-6">
-        <button
-          onClick={() => settings.setShowSettings(true)}
-          className="btn btn-circle"
-        >
+        <Link to="/settings" className="btn btn-circle">
           <SettingsIcon />
-        </button>
+        </Link>
         {isPaused ? (
           <button
             onClick={() => {
