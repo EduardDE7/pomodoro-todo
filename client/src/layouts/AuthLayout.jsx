@@ -9,8 +9,8 @@ export const AuthLayout = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col p-4 md:p-6">
       <Outlet />
     </div>
   );
-}; 
+};

@@ -20,12 +20,14 @@ if (!empty($data->email) && !empty($data->password)) {
     session_start();
     $_SESSION['user_id'] = $result['id'];
     $_SESSION['username'] = $result['username'];
+    $_SESSION['is_guest'] = $result['is_guest'] ?? false;
 
     http_response_code(200);
     echo json_encode(array(
       "message" => "Login successful.",
       "user_id" => $result['id'],
-      "username" => $result['username']
+      "username" => $result['username'],
+      "is_guest" => $result['is_guest'] ?? false
     ));
   } else {
     http_response_code(401);

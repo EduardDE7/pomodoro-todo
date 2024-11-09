@@ -4,11 +4,36 @@ import { useSettings } from '@/hooks/useSettings';
 import { SettingsIcon, HomeIcon, LogoutIcon } from '@/assets/icons';
 import { ThemeSwitcher } from '@/components';
 import { Logo } from '../assets/Logo';
+import { api } from '@/services/api';
+import { useState } from 'react';
+import { Confirm } from '../components/Confirm';
 
 export const ProtectedLayout = () => {
   const { user, handleLogout } = useAuth();
   const { theme, setTheme } = useSettings();
   const location = useLocation();
+
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  console.log(user);
+
+  const handleLogoutClick = () => {
+    if (user.is_guest) {
+      setIsConfirmOpen(true);
+    } else {
+      handleLogout();
+    }
+  };
+
+  const handleConfirmLogout = async () => {
+    try {
+      await api.deleteGuestUser();
+      handleLogout();
+    } catch (error) {
+      console.error('Failed to delete guest user:', error);
+    }
+    setIsConfirmOpen(false);
+  };
 
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -17,9 +42,10 @@ export const ProtectedLayout = () => {
   return (
     <div className="app flex flex-col min-h-screen max-w-screen-lg mx-auto p-2 sm:p-8 font-semibold">
       <header className="app__header flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <Logo />
           <h1 className="app__title text-red-400 text-3xl">Pomodoro</h1>
+          {user.is_guest && <span className="badge badge-warning">Guest</span>}
         </div>
         <div className="app__controls flex gap-3">
           {location.pathname !== '/' && (
@@ -38,15 +64,21 @@ export const ProtectedLayout = () => {
             className="app__control-btn btn btn-square"
           />
           <button
-            onClick={handleLogout}
+            onClick={handleLogoutClick}
             className="app__control-btn btn btn-square text-red-400"
-            title="Logout"
+            title={user.is_guest ? 'Exit Guest Mode' : 'Logout'}
           >
             <LogoutIcon />
           </button>
         </div>
       </header>
       <Outlet />
+      <Confirm
+        message="Exiting guest mode will delete all your data. Continue?"
+        isOpen={isConfirmOpen}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setIsConfirmOpen(false)}
+      />
     </div>
   );
 };

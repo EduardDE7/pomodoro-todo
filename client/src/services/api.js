@@ -34,6 +34,17 @@ export const api = {
     return handleResponse(response);
   },
 
+  async guestLogin() {
+    const response = await fetch(`${API_URL}/auth/guest-login.php`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    return handleResponse(response);
+  },
+
   // Tasks
   async getTasks(userId) {
     const response = await fetch(
@@ -127,5 +138,22 @@ export const api = {
     } catch (error) {
       throw error;
     }
+  },
+
+  async deleteGuestUser() {
+    const response = await fetch(`${API_URL}/auth/delete-guest.php`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Failed to delete guest user');
+    }
+
+    return response.json();
   },
 };
