@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  
+  tasks        Task[]
+  tags         Tag[]
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  title       String
+  description String?
+  status      String   @default("todo") // todo, in_progress, completed
+  isFocused   Boolean  @default(false)
+  position    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isGuest     Boolean  @default(false)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags          TaskTag[]
+  subtasks      Subtask[]
+  relatedTasks  RelatedTask[]  @relation("TaskToRelatedTask")
+  relatedByTasks RelatedTask[] @relation("RelatedTaskToTask")
+  timeEntries   TimeEntry[]
+}
+
+model Tag {
+  id      Int      @id @default(autoincrement())
+  name    String
+  color   String   @default("#000000")
+  userId  Int
+  
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks   TaskTag[]
+}
+
+model TaskTag {
+  taskId Int
+  tagId  Int
+  
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+}
+
+model Subtask {
+  id          Int      @id @default(autoincrement())
+  taskId      Int
+  title       String
+  isCompleted Boolean  @default(false)
+  position    Int
+  
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model RelatedTask {
+  taskId        Int
+  relatedTaskId Int
+
+  task          Task @relation("TaskToRelatedTask", fields: [taskId], references: [id], onDelete: Cascade)
+  relatedTask   Task @relation("RelatedTaskToTask", fields: [relatedTaskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, relatedTaskId])
+}
+
+model TimeEntry {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  startTime DateTime
+  endTime   DateTime?
+  duration  Int?     // in seconds
+  type      String   // pomodoro or break
+  
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
