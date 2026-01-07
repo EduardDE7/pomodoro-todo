@@ -46,18 +46,18 @@ export const api = {
   },
 
   // Tasks
-  async getTasks(userId) {
+  async getTasks(userId, isGuest = false) {
     const response = await fetch(
-      `${API_URL}/tasks/read.php?user_id=${userId}`,
+      `${API_URL}/tasks?userId=${userId}&isGuest=${isGuest}`,
       {
         credentials: 'include',
-      }
+      },
     );
     return handleResponse(response);
   },
 
   async createTask(taskData) {
-    const response = await fetch(`${API_URL}/tasks/create.php`, {
+    const response = await fetch(`${API_URL}/tasks`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -68,50 +68,29 @@ export const api = {
     return handleResponse(response);
   },
 
-  async updateTask(taskId, taskData) {
-    const response = await fetch(`${API_URL}/tasks/update.php`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
+  async updateTask(taskId, taskData, userId) {
+    const response = await fetch(
+      `${API_URL}/tasks/${taskId}?userId=${userId}`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(taskData),
       },
-      body: JSON.stringify({
-        id: taskId,
-        ...taskData,
-      }),
-    });
+    );
     return handleResponse(response);
   },
 
-  async deleteTask(taskId) {
-    const response = await fetch(`${API_URL}/tasks/delete.php?id=${taskId}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-    return handleResponse(response);
-  },
-
-  async updateTaskPosition(taskId, position) {
-    const response = await fetch(`${API_URL}/tasks/update-position.php`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
+  async deleteTask(taskId, userId) {
+    const response = await fetch(
+      `${API_URL}/tasks/${taskId}?userId=${userId}`,
+      {
+        method: 'DELETE',
+        credentials: 'include',
       },
-      body: JSON.stringify({ id: taskId, position }),
-    });
-    return handleResponse(response);
-  },
-
-  async toggleTaskFocus(taskId, focused) {
-    const response = await fetch(`${API_URL}/tasks/toggle-focus.php`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ id: taskId, focused }),
-    });
+    );
     return handleResponse(response);
   },
 
@@ -125,6 +104,13 @@ export const api = {
 
   async checkSession() {
     try {
+      // Temporary mock for phase 2 testing until Auth module is built
+      return {
+        status: 'success',
+        user: { id: 1, is_guest: true, username: 'guest' },
+      };
+
+      /*
       const response = await fetch(`${API_URL}/auth/check-session.php`, {
         method: 'GET',
         credentials: 'include',
@@ -135,6 +121,7 @@ export const api = {
       }
 
       return await response.json();
+      */
     } catch (error) {
       throw error;
     }

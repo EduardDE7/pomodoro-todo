@@ -50,7 +50,7 @@ export const Todo = () => {
       activationConstraint: {
         distance: 10,
       },
-    })
+    }),
   );
 
   const handleDragStart = (event) => {
@@ -86,13 +86,15 @@ export const Todo = () => {
               return { ...t, status: newStatus };
             }
             return t;
-          })
+          }),
         );
 
-        api.updateTask(task.id, { status: newStatus }).catch((err) => {
-          setError('Failed to update task status');
-          setTasks((prev) => [...prev]);
-        });
+        api
+          .updateTask(task.id, { status: newStatus }, user.user_id)
+          .catch((err) => {
+            setError('Failed to update task status');
+            setTasks((prev) => [...prev]);
+          });
       }
     }
 
@@ -123,6 +125,8 @@ export const Todo = () => {
       description: '',
       status: 'todo',
       position: tasks.length,
+      userId: user.user_id,
+      isGuest: user.is_guest || false,
     };
 
     try {
@@ -142,7 +146,11 @@ export const Todo = () => {
       const task = tasks.find((t) => t.id === id);
       const newStatus = task.status === 'completed' ? 'todo' : 'completed';
 
-      const response = await api.updateTask(id, { status: newStatus });
+      const response = await api.updateTask(
+        id,
+        { status: newStatus },
+        user.user_id,
+      );
 
       if (response) {
         setTasks((prev) =>
@@ -151,7 +159,7 @@ export const Todo = () => {
               return { ...task, status: newStatus };
             }
             return task;
-          })
+          }),
         );
       }
     } catch (err) {
@@ -162,7 +170,7 @@ export const Todo = () => {
 
   const deleteTask = async (id) => {
     try {
-      await api.deleteTask(id);
+      await api.deleteTask(id, user.user_id);
       setTasks((prev) => prev.filter((task) => task.id !== id));
     } catch (err) {
       setError('Failed to delete task');
@@ -171,7 +179,7 @@ export const Todo = () => {
 
   const updateTask = async (id, updates) => {
     try {
-      const response = await api.updateTask(id, updates);
+      const response = await api.updateTask(id, updates, user.user_id);
       if (response) {
         setTasks((prev) =>
           prev.map((task) => {
@@ -179,7 +187,7 @@ export const Todo = () => {
               return { ...task, ...updates };
             }
             return task;
-          })
+          }),
         );
       }
     } catch (err) {
@@ -190,7 +198,11 @@ export const Todo = () => {
 
   const setFocusTask = async (id) => {
     try {
-      const response = await api.updateTask(id, { status: 'focus' });
+      const response = await api.updateTask(
+        id,
+        { status: 'focus' },
+        user.user_id,
+      );
       if (response) {
         setTasks((prev) =>
           prev.map((task) => {
@@ -198,7 +210,7 @@ export const Todo = () => {
               return { ...task, status: 'focus' };
             }
             return task;
-          })
+          }),
         );
       }
     } catch (err) {
