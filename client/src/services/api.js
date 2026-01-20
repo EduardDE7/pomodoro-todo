@@ -11,7 +11,7 @@ const handleResponse = async (response) => {
 export const api = {
   // Auth
   async login(credentials) {
-    const response = await fetch(`${API_URL}/auth/login.php`, {
+    const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -23,7 +23,7 @@ export const api = {
   },
 
   async register(userData) {
-    const response = await fetch(`${API_URL}/auth/register.php`, {
+    const response = await fetch(`${API_URL}/auth/register`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -35,7 +35,7 @@ export const api = {
   },
 
   async guestLogin() {
-    const response = await fetch(`${API_URL}/auth/guest-login.php`, {
+    const response = await fetch(`${API_URL}/auth/guest-login`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -95,7 +95,7 @@ export const api = {
   },
 
   async logout() {
-    const response = await fetch(`${API_URL}/auth/logout.php`, {
+    const response = await fetch(`${API_URL}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
     });
@@ -104,14 +104,7 @@ export const api = {
 
   async checkSession() {
     try {
-      // Temporary mock for phase 2 testing until Auth module is built
-      return {
-        status: 'success',
-        user: { id: 1, is_guest: true, username: 'guest' },
-      };
-
-      /*
-      const response = await fetch(`${API_URL}/auth/check-session.php`, {
+      const response = await fetch(`${API_URL}/auth/check`, {
         method: 'GET',
         credentials: 'include',
       });
@@ -121,14 +114,13 @@ export const api = {
       }
 
       return await response.json();
-      */
     } catch (error) {
       throw error;
     }
   },
 
   async deleteGuestUser() {
-    const response = await fetch(`${API_URL}/auth/delete-guest.php`, {
+    const response = await fetch(`${API_URL}/auth/delete-guest`, {
       method: 'POST',
       credentials: 'include',
       headers: {
