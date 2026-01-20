@@ -11,12 +11,8 @@ import {
 export class AuthController {
   @Get('check')
   checkSession() {
-    // Return a mock user for now, or throw UnauthorizedException to test login screen
-    // throw new UnauthorizedException('Please log in');
-    return {
-      status: 'success',
-      user: { id: 1, is_guest: true, username: 'guest' },
-    };
+    // Throw UnauthorizedException to test the login screen flow
+    throw new UnauthorizedException('Please log in');
   }
 
   @Post('guest-login')
