@@ -20,8 +20,8 @@ export const Register = () => {
     setLoading(true);
 
     try {
-      const response = await api.register(formData);
-      handleLogin(response);
+      const user = await api.register(formData);
+      handleLogin(user);
       navigate('/');
     } catch (error) {
       setError(error.message || 'Registration failed');

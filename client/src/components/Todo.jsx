@@ -29,8 +29,15 @@ export const Todo = () => {
   }, [user]);
 
   const loadTasks = async () => {
+    const resolvedUserId = user?.id || user?.user_id;
+    if (!resolvedUserId) {
+      setTasks([]);
+      setLoading(false);
+      return;
+    }
+
     try {
-      const tasksData = await api.getTasks(user.id || user.user_id);
+      const tasksData = await api.getTasks(resolvedUserId, user?.is_guest || false);
       setTasks(Array.isArray(tasksData) ? tasksData : []);
     } catch (err) {
       setError('Failed to load tasks');

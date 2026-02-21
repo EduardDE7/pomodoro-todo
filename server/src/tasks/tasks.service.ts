@@ -7,7 +7,27 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 export class TasksService {
   constructor(private prisma: PrismaService) {}
 
+  private async ensureUserExists(userId: number, isGuest = false) {
+    const prefix = isGuest ? 'guest' : 'user';
+
+    await this.prisma.user.upsert({
+      where: { id: userId },
+      update: {},
+      create: {
+        id: userId,
+        username: `${prefix}_${userId}`,
+        email: `${prefix}_${userId}@local.dev`,
+        passwordHash: 'placeholder',
+      },
+    });
+  }
+
   async create(createTaskDto: CreateTaskDto) {
+    await this.ensureUserExists(
+      createTaskDto.userId,
+      createTaskDto.isGuest ?? false,
+    );
+
     return this.prisma.task.create({
       data: createTaskDto,
     });

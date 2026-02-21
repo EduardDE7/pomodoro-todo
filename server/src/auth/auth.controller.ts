@@ -4,48 +4,120 @@ import {
   Post,
   Body,
   Req,
+  Res,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { Response, Request } from 'express';
+import { AuthService } from './auth.service';
+
+const SESSION_COOKIE_NAME = 'session_user_id';
+const GUEST_COOKIE_NAME = 'session_is_guest';
 
 @Controller('auth')
 export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
   @Get('check')
-  checkSession() {
-    // Throw UnauthorizedException to test the login screen flow
-    throw new UnauthorizedException('Please log in');
+  async checkSession(@Req() req: Request) {
+    const userId = req.cookies?.[SESSION_COOKIE_NAME];
+    if (!userId) {
+      throw new UnauthorizedException('No session found');
+    }
+
+    const user = await this.authService.validateUser(Number(userId));
+    if (!user) {
+      throw new UnauthorizedException('Invalid session');
+    }
+
+    return user;
   }
 
   @Post('guest-login')
-  guestLogin() {
-    return {
-      status: 'success',
-      user: { id: 1, is_guest: true, username: 'guest' },
-    };
+  async guestLogin(@Res({ passthrough: true }) res: Response) {
+    const user = await this.authService.guestLogin();
+
+    res.cookie(SESSION_COOKIE_NAME, user.id, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie(GUEST_COOKIE_NAME, 'true', {
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    return user;
   }
 
   @Post('login')
-  login(@Body() body: any) {
-    return {
-      status: 'success',
-      user: { id: 1, is_guest: false, username: body.username || 'user' },
-    };
+  async login(
+    @Body() body: { email: string; password: string },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const user = await this.authService.login(body.email, body.password);
+
+    res.cookie(SESSION_COOKIE_NAME, user.id, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie(GUEST_COOKIE_NAME, 'false', {
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return user;
   }
 
   @Post('register')
-  register(@Body() body: any) {
-    return {
-      status: 'success',
-      user: { id: 1, is_guest: false, username: body.username || 'user' },
-    };
+  async register(
+    @Body() body: { username: string; email: string; password: string },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const user = await this.authService.register(
+      body.username,
+      body.email,
+      body.password,
+    );
+
+    res.cookie(SESSION_COOKIE_NAME, user.id, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie(GUEST_COOKIE_NAME, 'false', {
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return user;
   }
 
   @Post('logout')
-  logout() {
+  async logout(@Res({ passthrough: true }) res: Response) {
+    res.clearCookie(SESSION_COOKIE_NAME);
+    res.clearCookie(GUEST_COOKIE_NAME);
     return { status: 'success' };
   }
 
   @Post('delete-guest')
-  deleteGuest() {
+  async deleteGuest(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const userId = req.cookies?.[SESSION_COOKIE_NAME];
+    if (userId) {
+      await this.authService.deleteGuestUser(Number(userId));
+    }
+
+    res.clearCookie(SESSION_COOKIE_NAME);
+    res.clearCookie(GUEST_COOKIE_NAME);
     return { status: 'success' };
   }
 }

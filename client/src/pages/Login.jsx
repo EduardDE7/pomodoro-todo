@@ -18,8 +18,8 @@ export const Login = () => {
     setLoading(true);
 
     try {
-      const response = await api.guestLogin();
-      handleLogin(response);
+      const user = await api.guestLogin();
+      handleLogin(user);
       navigate('/');
     } catch (error) {
       setError(error.message || 'Guest login failed');
@@ -34,8 +34,8 @@ export const Login = () => {
     setLoading(true);
 
     try {
-      const response = await api.login(formData);
-      handleLogin(response);
+      const user = await api.login(formData);
+      handleLogin(user);
       navigate('/');
     } catch (error) {
       setError(error.message || 'Authentication failed');
