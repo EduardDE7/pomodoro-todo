@@ -13,3 +13,4 @@ export * from './LogoutIcon';
 export * from './HomeIcon';
 export * from './PauseIcon';
 export * from './LoginIcon';
+export * from './StatsIcon';

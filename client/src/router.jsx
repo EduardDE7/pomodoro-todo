@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { ProtectedLayout } from '@/layouts/ProtectedLayout';
-import { Login, Register, Home, Settings } from '@/pages';
+import { Login, Register, Home, Settings, Stats } from '@/pages';
 
 export const router = createBrowserRouter(
   [
@@ -28,6 +28,10 @@ export const router = createBrowserRouter(
         {
           path: '/settings',
           element: <Settings />,
+        },
+        {
+          path: '/stats',
+          element: <Stats />,
         },
       ],
     },
