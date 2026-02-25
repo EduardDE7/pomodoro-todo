@@ -4,6 +4,7 @@ import { TodoArea, FocusArea, CompletedArea } from '@/components/areas';
 import { PlusIcon } from '@/assets/icons';
 import { api } from '@/services/api';
 import AuthContext from '@/context/AuthContext';
+import { useTimer } from '@/context/TimerContext';
 import {
   DndContext,
   DragOverlay,
@@ -16,6 +17,7 @@ import {
 
 export const Todo = () => {
   const { user } = useContext(AuthContext);
+  const { state: timerState, focusTask: focusTaskTimer } = useTimer();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +25,8 @@ export const Todo = () => {
   const [activeDropZone, setActiveDropZone] = useState(null);
   const inputRef = useRef(null);
   const modalRef = useRef(null);
+  const [taskTimes, setTaskTimes] = useState({});
+  const lastUpdateTimeRef = useRef(null);
 
   useEffect(() => {
     loadTasks();
@@ -38,7 +42,16 @@ export const Todo = () => {
 
     try {
       const tasksData = await api.getTasks(resolvedUserId, user?.is_guest || false);
-      setTasks(Array.isArray(tasksData) ? tasksData : []);
+      const tasksWithMockTime = (Array.isArray(tasksData) ? tasksData : []).map((task) => ({
+        ...task,
+        totalTime: Math.floor(Math.random() * 3600000), // Mock totalTime: 0-60 min
+      }));
+      setTasks(tasksWithMockTime);
+      const times = tasksWithMockTime.reduce((acc, task) => {
+        acc[task.id] = task.totalTime;
+        return acc;
+      }, {});
+      setTaskTimes(times);
     } catch (err) {
       setError('Failed to load tasks');
     } finally {
@@ -95,6 +108,12 @@ export const Todo = () => {
             return t;
           }),
         );
+
+        if (newStatus === 'focus') {
+          focusTaskTimer(task.id);
+        } else if (task.status === 'focus' && newStatus !== 'focus') {
+          focusTaskTimer(null);
+        }
 
         api
           .updateTask(task.id, { status: newStatus }, user.id || user.user_id)
@@ -208,6 +227,8 @@ export const Todo = () => {
   };
 
   const setFocusTask = async (id) => {
+    focusTaskTimer(id);
+
     try {
       const response = await api.updateTask(
         id,
@@ -229,15 +250,35 @@ export const Todo = () => {
     }
   };
 
+  useEffect(() => {
+    if (timerState.currentTaskId && !timerState.isPaused && timerState.startedAt) {
+      lastUpdateTimeRef.current = Date.now();
+
+      const interval = setInterval(() => {
+        const now = Date.now();
+        const elapsed = now - lastUpdateTimeRef.current;
+        lastUpdateTimeRef.current = now;
+
+        setTaskTimes((prev) => {
+          const newTimes = { ...prev };
+          newTimes[timerState.currentTaskId] =
+            (prev[timerState.currentTaskId] || 0) + elapsed;
+          return newTimes;
+        });
+      }, 250);
+      return () => clearInterval(interval);
+    }
+  }, [timerState.currentTaskId, timerState.isPaused, timerState.startedAt]);
+
   if (loading) {
     return <div className="loading loading-spinner loading-lg"></div>;
   }
 
   return (
-    <div className="todo md:w-2/4 border border-gray-400/30 p-4 md:p-6 rounded-xl shadow-sm">
+    <div className="todo w-full bg-base-200 p-5 md:p-6 rounded-2xl shadow-xl h-full">
       {error && <div className="alert alert-error mb-4">{error}</div>}
       <div className="todo__header flex justify-between">
-        <h2 className="todo__title text-2xl mb-6">Todo</h2>
+        <h2 className="todo__title text-2xl md:text-3xl mb-6">Todo</h2>
         <div className="todo__stats">
           {tasks.length > 0 && <p>Total tasks: {tasks.length}</p>}
           {tasks.length > 0 && (
@@ -248,7 +289,7 @@ export const Todo = () => {
           )}
         </div>
       </div>
-      <hr className="border-gray-400/30 mb-6" />
+      <hr className="border-base-300 mb-7" />
 
       <DndContext
         onDragStart={handleDragStart}
@@ -265,6 +306,8 @@ export const Todo = () => {
           onUpdateTask={updateTask}
           setFocusTask={setFocusTask}
           isActive={activeDropZone === 'focus-area'}
+          timerState={timerState}
+          taskTimes={taskTimes}
         />
         <TodoArea
           tasks={tasks.filter((task) => task.status === 'todo')}
@@ -274,6 +317,8 @@ export const Todo = () => {
           setFocusTask={setFocusTask}
           openAddTaskModal={openAddTaskModal}
           isActive={activeDropZone === 'todo-area'}
+          timerState={timerState}
+          taskTimes={taskTimes}
         />
         <CompletedArea
           tasks={tasks.filter((task) => task.status === 'completed')}
@@ -282,6 +327,8 @@ export const Todo = () => {
           onUpdateTask={updateTask}
           setFocusTask={setFocusTask}
           isActive={activeDropZone === 'completed-area'}
+          timerState={timerState}
+          taskTimes={taskTimes}
         />
 
         <DragOverlay>

@@ -16,6 +16,9 @@ export const Task = ({
   toggleCompleted,
   updateTask,
   setFocusTask,
+  totalTime = 0,
+  actualTime = null,
+  isFocused = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(task.title);
@@ -88,11 +91,29 @@ export const Task = ({
     setFocusTask(task.id);
   };
 
+  const formatTime = (ms) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+    if (minutes > 0) {
+      return `${minutes}m ${seconds}s`;
+    }
+    return `${seconds}s`;
+  };
+
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className="task flex items-center justify-between gap-[10px] bg-base-200 py-3 px-1 rounded-lg cursor-default"
+      className={classNames(
+        'task flex items-center justify-between gap-[10px] bg-base-200 py-3 px-1 rounded-lg cursor-default',
+        isFocused ? 'border-2 border-accent' : ''
+      )}
       {...attributes}
     >
       <button
@@ -121,19 +142,34 @@ export const Task = ({
             data-no-drag
           />
         ) : (
-          <p
-            className={classNames(
-              'task__name flex-1 w-10 overflow-hidden',
-              task.status === 'completed'
-                ? 'line-through decoration-green-500 text-gray-500/70'
-                : ''
-            )}
-          >
-            {task.title}
-          </p>
+          <>
+            <p
+              className={classNames(
+                'task__name flex-1 w-10 overflow-hidden',
+                task.status === 'completed'
+                  ? 'line-through decoration-green-500 text-gray-500/70'
+                  : ''
+              )}
+            >
+              {task.title}
+            </p>
+            <span className="text-xs text-gray-500">
+              {actualTime !== null ? formatTime(actualTime) : formatTime(totalTime)}
+            </span>
+          </>
         )}
       </div>
       <div className="task__actions flex gap-2">
+        {!isFocused && (
+          <button
+            className="btn btn-square btn-ghost hover:bg-transparent"
+            onClick={handleFocus}
+            data-no-drag
+            title="Focus"
+          >
+            <FocusIcon />
+          </button>
+        )}
         <div className="dropdown dropdown-end">
           <label
             tabIndex={0}
