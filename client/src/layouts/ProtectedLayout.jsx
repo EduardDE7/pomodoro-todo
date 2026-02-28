@@ -1,7 +1,7 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useSettings } from '@/hooks/useSettings';
-import { SettingsIcon, HomeIcon, LogoutIcon } from '@/assets/icons';
+import { SettingsIcon, HomeIcon, LogoutIcon, StatsIcon } from '@/assets/icons';
 import { ThemeSwitcher } from '@/components';
 import { Logo } from '../assets/Logo';
 import { api } from '@/services/api';
@@ -40,8 +40,8 @@ export const ProtectedLayout = () => {
   }
 
   return (
-    <div className="app flex flex-col min-h-screen max-w-screen-lg mx-auto p-2 sm:p-8 font-semibold">
-      <header className="app__header flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
+    <div className="app flex flex-col min-h-screen w-full p-2 sm:p-6 md:p-8 font-semibold">
+      <header className="app__header flex flex-col sm:flex-row gap-4 justify-between items-center mb-8 max-w-screen-xl mx-auto">
         <div className="flex items-center gap-2">
           <Logo />
           <h1 className="app__title text-red-400 text-3xl">Pomodoro</h1>
@@ -56,6 +56,11 @@ export const ProtectedLayout = () => {
           {location.pathname !== '/settings' && (
             <Link to="/settings" className="app__control-btn btn btn-square">
               <SettingsIcon />
+            </Link>
+          )}
+          {location.pathname !== '/stats' && (
+            <Link to="/stats" className="app__control-btn btn btn-square" title="Statistics">
+              <StatsIcon />
             </Link>
           )}
           <ThemeSwitcher
