@@ -8,6 +8,8 @@ export const CompletedArea = ({
   onUpdateTask,
   isActive,
   setFocusTask,
+  timerState,
+  taskTimes,
 }) => {
   const { setNodeRef } = useDroppable({
     id: 'completed-area',
@@ -29,9 +31,14 @@ export const CompletedArea = ({
                 key={task.id}
                 task={task}
                 toggleCompleted={() => onToggleCompleted(task.id)}
-                deleteTask={() => onDeleteTask(task.id)}
+                deleteTask={onDeleteTask}
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
+                totalTime={taskTimes[task.id] || 0}
+                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
+                  ? taskTimes[task.id] || 0
+                  : null}
+                isFocused={false}
               />
             ))}
           </ul>

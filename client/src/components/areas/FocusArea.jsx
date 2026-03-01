@@ -8,6 +8,8 @@ export const FocusArea = ({
   onUpdateTask,
   isActive,
   setFocusTask,
+  timerState,
+  taskTimes,
 }) => {
   const { setNodeRef } = useDroppable({
     id: 'focus-area',
@@ -32,6 +34,11 @@ export const FocusArea = ({
                 deleteTask={() => onDeleteTask(task.id)}
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
+                totalTime={taskTimes[task.id] || 0}
+                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
+                  ? taskTimes[task.id] || 0
+                  : null}
+                isFocused={true}
               />
             ))}
           </ul>

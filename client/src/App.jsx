@@ -4,6 +4,7 @@ import { router } from '@/router';
 import { api } from '@/services/api';
 import SettingsContext from '@/context/SettingsContext';
 import AuthContext from '@/context/AuthContext';
+import { TimerProvider } from '@/context/TimerContext';
 
 const App = () => {
   const [user, setUser] = useState(null);
@@ -51,20 +52,22 @@ const App = () => {
 
   return (
     <AuthContext.Provider value={{ user, setUser, handleLogin, handleLogout }}>
-      <SettingsContext.Provider
-        value={{
-          showSettings,
-          setShowSettings,
-          sessionMinutes,
-          setSessionMinutes,
-          breakMinutes,
+      <TimerProvider>
+        <SettingsContext.Provider
+          value={{
+            showSettings,
+            setShowSettings,
+            sessionMinutes,
+            setSessionMinutes,
+            breakMinutes,
           setBreakMinutes,
-          theme,
+            theme,
           setTheme,
         }}
-      >
-        <RouterProvider router={router} />
-      </SettingsContext.Provider>
+        >
+          <RouterProvider router={router} />
+        </SettingsContext.Provider>
+      </TimerProvider>
     </AuthContext.Provider>
   );
 };

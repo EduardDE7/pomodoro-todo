@@ -9,6 +9,8 @@ export const TodoArea = ({
   isActive,
   setFocusTask,
   openAddTaskModal,
+  timerState,
+  taskTimes,
 }) => {
   const { setNodeRef } = useDroppable({
     id: 'todo-area',
@@ -42,6 +44,11 @@ export const TodoArea = ({
                 deleteTask={onDeleteTask}
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
+                totalTime={taskTimes[task.id] || 0}
+                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
+                  ? taskTimes[task.id] || 0
+                  : null}
+                isFocused={false}
               />
             ))}
           </ul>
