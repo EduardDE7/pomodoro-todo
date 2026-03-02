@@ -34,4 +34,8 @@ export class CreateTaskDto {
   @IsBoolean()
   @IsOptional()
   isGuest?: boolean;
+
+  @IsInt()
+  @IsOptional()
+  totalTimeMs?: number;
 }
