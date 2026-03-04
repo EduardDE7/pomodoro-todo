@@ -17,7 +17,16 @@ import {
 
 export const Todo = () => {
   const { user } = useContext(AuthContext);
-  const { state: timerState, focusTask: focusTaskTimer } = useTimer();
+  const {
+    generalState,
+    pomodoroState,
+    stopwatchState,
+    state: timerState,
+    focusTask: focusTaskTimer,
+    startTimer,
+    pauseTimer,
+    stopTimer,
+  } = useTimer();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -26,6 +35,7 @@ export const Todo = () => {
   const inputRef = useRef(null);
   const modalRef = useRef(null);
   const [taskTimes, setTaskTimes] = useState({});
+  const lastSyncedTimeRef = useRef({});
   const lastUpdateTimeRef = useRef(null);
 
   useEffect(() => {
@@ -41,14 +51,14 @@ export const Todo = () => {
     }
 
     try {
-      const tasksData = await api.getTasks(resolvedUserId, user?.is_guest || false);
-      const tasksWithMockTime = (Array.isArray(tasksData) ? tasksData : []).map((task) => ({
-        ...task,
-        totalTime: Math.floor(Math.random() * 3600000), // Mock totalTime: 0-60 min
-      }));
-      setTasks(tasksWithMockTime);
-      const times = tasksWithMockTime.reduce((acc, task) => {
-        acc[task.id] = task.totalTime;
+      const tasksData = await api.getTasks(
+        resolvedUserId,
+        user?.is_guest || false,
+      );
+      const tasksList = Array.isArray(tasksData) ? tasksData : [];
+      setTasks(tasksList);
+      const times = tasksList.reduce((acc, task) => {
+        acc[task.id] = task.totalTimeMs || 0;
         return acc;
       }, {});
       setTaskTimes(times);
@@ -100,10 +110,23 @@ export const Todo = () => {
       }
 
       if (newStatus !== task.status) {
+        let tasksToUpdate = [{ id: task.id, status: newStatus }];
+
+        // Enforce single focus if moving to focus-area
+        if (newStatus === 'focus') {
+          const existingFocusTask = tasks.find(
+            (t) => t.status === 'focus' && t.id.toString() !== active.id,
+          );
+          if (existingFocusTask) {
+            tasksToUpdate.push({ id: existingFocusTask.id, status: 'todo' });
+          }
+        }
+
         setTasks((prev) =>
           prev.map((t) => {
-            if (t.id.toString() === active.id) {
-              return { ...t, status: newStatus };
+            const update = tasksToUpdate.find((u) => u.id === t.id);
+            if (update) {
+              return { ...t, status: update.status };
             }
             return t;
           }),
@@ -111,16 +134,35 @@ export const Todo = () => {
 
         if (newStatus === 'focus') {
           focusTaskTimer(task.id);
+          startTimer();
+        } else if (
+          newStatus === 'completed' &&
+          task.id === generalState.currentTaskId
+        ) {
+          const currentMs = taskTimes[task.id] || 0;
+          api
+            .updateTask(
+              task.id,
+              { status: newStatus, totalTimeMs: currentMs },
+              user.id || user.user_id,
+            )
+            .then(() => {
+              lastSyncedTimeRef.current[task.id] = currentMs;
+            });
+          stopTimer();
         } else if (task.status === 'focus' && newStatus !== 'focus') {
           focusTaskTimer(null);
+          pauseTimer();
         }
 
-        api
-          .updateTask(task.id, { status: newStatus }, user.id || user.user_id)
-          .catch((err) => {
-            setError('Failed to update task status');
-            setTasks((prev) => [...prev]);
-          });
+        Promise.all(
+          tasksToUpdate.map((u) =>
+            api.updateTask(u.id, { status: u.status }, user.id || user.user_id),
+          ),
+        ).catch((err) => {
+          setError('Failed to update task status');
+          loadTasks(); // Recover state on error
+        });
       }
     }
 
@@ -187,6 +229,23 @@ export const Todo = () => {
             return task;
           }),
         );
+
+        if (newStatus === 'completed' && id === generalState.currentTaskId) {
+          const currentMs = taskTimes[id] || 0;
+          api
+            .updateTask(
+              id,
+              { status: newStatus, totalTimeMs: currentMs },
+              user.id || user.user_id,
+            )
+            .then(() => {
+              lastSyncedTimeRef.current[id] = currentMs;
+            });
+          stopTimer();
+        } else {
+          // Standard update if not completing the active task
+          api.updateTask(id, { status: newStatus }, user.id || user.user_id);
+        }
       }
     } catch (err) {
       console.error('Update task error:', err);
@@ -227,31 +286,118 @@ export const Todo = () => {
   };
 
   const setFocusTask = async (id) => {
+    const existingFocusTask = tasks.find(
+      (t) => t.status === 'focus' && t.id !== id,
+    );
+    const tasksToUpdate = [{ id, status: 'focus' }];
+    if (existingFocusTask) {
+      tasksToUpdate.push({ id: existingFocusTask.id, status: 'todo' });
+    }
+
     focusTaskTimer(id);
+    startTimer();
 
     try {
-      const response = await api.updateTask(
-        id,
-        { status: 'focus' },
-        user.id || user.user_id,
+      setTasks((prev) =>
+        prev.map((task) => {
+          const update = tasksToUpdate.find((u) => u.id === task.id);
+          if (update) {
+            return { ...task, status: update.status };
+          }
+          return task;
+        }),
       );
-      if (response) {
-        setTasks((prev) =>
-          prev.map((task) => {
-            if (task.id === id) {
-              return { ...task, status: 'focus' };
-            }
-            return task;
-          }),
-        );
-      }
+
+      await Promise.all(
+        tasksToUpdate.map((u) =>
+          api.updateTask(u.id, { status: u.status }, user.id || user.user_id),
+        ),
+      );
     } catch (err) {
       console.error('Failed to set task to focus:', err);
+      loadTasks(); // Recover state
     }
   };
 
+  // Listen for the "Stop" button press (currentTaskId becomes null)
+  // and unfocus the task if we still have one in focus locally
   useEffect(() => {
-    if (timerState.currentTaskId && !timerState.isPaused && timerState.startedAt) {
+    if (generalState.currentTaskId === null) {
+      const focusedTask = tasks.find((t) => t.status === 'focus');
+      if (focusedTask) {
+        // Immediate sync before unfocusing
+        const currentMs = taskTimes[focusedTask.id] || 0;
+        api
+          .updateTask(
+            focusedTask.id,
+            { status: 'todo', totalTimeMs: currentMs },
+            user.id || user.user_id,
+          )
+          .then(() => {
+            lastSyncedTimeRef.current[focusedTask.id] = currentMs;
+          });
+        updateTask(focusedTask.id, { status: 'todo' });
+      }
+    }
+  }, [generalState.currentTaskId]);
+
+  // Periodic Sync (every 30 seconds)
+  useEffect(() => {
+    const syncInterval = setInterval(() => {
+      const taskId = generalState.currentTaskId;
+      if (!taskId) return;
+
+      const currentMs = taskTimes[taskId] || 0;
+      const lastSynced = lastSyncedTimeRef.current[taskId] || 0;
+
+      // Only sync if time actually changed (more than 1s difference)
+      if (Math.abs(currentMs - lastSynced) > 1000) {
+        api
+          .updateTask(
+            taskId,
+            { totalTimeMs: currentMs },
+            user.id || user.user_id,
+          )
+          .then(() => {
+            lastSyncedTimeRef.current[taskId] = currentMs;
+          })
+          .catch(console.error);
+      }
+    }, 30000);
+
+    return () => clearInterval(syncInterval);
+  }, [generalState.currentTaskId, taskTimes, user]);
+
+  // Page Unload Sync
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      const taskId = generalState.currentTaskId;
+      if (!taskId) return;
+      const currentMs = taskTimes[taskId] || 0;
+      const url = `${import.meta.env.VITE_API_URL}/tasks/${taskId}?userId=${user.id || user.user_id}`;
+
+      // Use keepalive fetch for reliability during unload
+      fetch(url, {
+        method: 'PATCH',
+        keepalive: true,
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ totalTimeMs: currentMs }),
+      });
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [generalState.currentTaskId, taskTimes, user]);
+
+  useEffect(() => {
+    if (
+      generalState.currentTaskId &&
+      !timerState.isPaused &&
+      timerState.startedAt
+    ) {
       lastUpdateTimeRef.current = Date.now();
 
       const interval = setInterval(() => {

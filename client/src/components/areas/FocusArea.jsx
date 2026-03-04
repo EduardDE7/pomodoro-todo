@@ -16,8 +16,8 @@ export const FocusArea = ({
   });
 
   return (
-    <div className="area mb-10">
-      <h3 className="area__title text-lg mb-1 text-cyan-500">Focus on:</h3>
+    <div className="area mb-12">
+      <h3 className="area__title text-lg mb-6 text-cyan-500">Focus on:</h3>
       <div
         ref={setNodeRef}
         className={`area__container border-2 rounded-lg py-4 px-2 min-h-[100px] bg-cyan-500/5 ${
@@ -35,9 +35,13 @@ export const FocusArea = ({
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
                 totalTime={taskTimes[task.id] || 0}
-                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
-                  ? taskTimes[task.id] || 0
-                  : null}
+                actualTime={
+                  task.id === timerState.currentTaskId &&
+                  !timerState.isPaused &&
+                  timerState.startedAt
+                    ? taskTimes[task.id] || 0
+                    : null
+                }
                 isFocused={true}
               />
             ))}

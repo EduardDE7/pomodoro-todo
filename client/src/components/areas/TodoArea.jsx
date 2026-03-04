@@ -17,8 +17,8 @@ export const TodoArea = ({
   });
 
   return (
-    <div className="area mb-10">
-      <div className="area__header flex items-center justify-between mb-1">
+    <div className="area mb-12">
+      <div className="area__header flex items-center justify-between mb-6">
         <h3 className="area__title text-lg">Todo:</h3>
         <button
           onClick={openAddTaskModal}
@@ -45,9 +45,13 @@ export const TodoArea = ({
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
                 totalTime={taskTimes[task.id] || 0}
-                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
-                  ? taskTimes[task.id] || 0
-                  : null}
+                actualTime={
+                  task.id === timerState.currentTaskId &&
+                  !timerState.isPaused &&
+                  timerState.startedAt
+                    ? taskTimes[task.id] || 0
+                    : null
+                }
                 isFocused={false}
               />
             ))}

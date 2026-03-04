@@ -17,7 +17,7 @@ export const CompletedArea = ({
 
   return (
     <div className="area">
-      <h3 className="area__title text-lg mb-1">Completed:</h3>
+      <h3 className="area__title text-lg mb-6">Completed:</h3>
       <div
         ref={setNodeRef}
         className={`area__container py-4 px-2 rounded-lg ${
@@ -30,14 +30,18 @@ export const CompletedArea = ({
               <Task
                 key={task.id}
                 task={task}
-                toggleCompleted={() => onToggleCompleted(task.id)}
+                toggleCompleted={onToggleCompleted}
                 deleteTask={onDeleteTask}
                 updateTask={onUpdateTask}
                 setFocusTask={setFocusTask}
                 totalTime={taskTimes[task.id] || 0}
-                actualTime={task.id === timerState.currentTaskId && !timerState.isPaused && timerState.startedAt
-                  ? taskTimes[task.id] || 0
-                  : null}
+                actualTime={
+                  task.id === timerState.currentTaskId &&
+                  !timerState.isPaused &&
+                  timerState.startedAt
+                    ? taskTimes[task.id] || 0
+                    : null
+                }
                 isFocused={false}
               />
             ))}
