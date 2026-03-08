@@ -7,7 +7,7 @@ import {
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Response, Request } from 'express';
+import * as express from 'express';
 import { AuthService } from './auth.service';
 
 const SESSION_COOKIE_NAME = 'session_user_id';
@@ -18,7 +18,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Get('check')
-  async checkSession(@Req() req: Request) {
+  async checkSession(@Req() req: express.Request) {
     const userId = req.cookies?.[SESSION_COOKIE_NAME];
     if (!userId) {
       throw new UnauthorizedException('No session found');
@@ -33,7 +33,7 @@ export class AuthController {
   }
 
   @Post('guest-login')
-  async guestLogin(@Res({ passthrough: true }) res: Response) {
+  async guestLogin(@Res({ passthrough: true }) res: express.Response) {
     const user = await this.authService.guestLogin();
 
     res.cookie(SESSION_COOKIE_NAME, user.id, {
@@ -54,7 +54,7 @@ export class AuthController {
   @Post('login')
   async login(
     @Body() body: { email: string; password: string },
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: express.Response,
   ) {
     const user = await this.authService.login(body.email, body.password);
 
@@ -76,7 +76,7 @@ export class AuthController {
   @Post('register')
   async register(
     @Body() body: { username: string; email: string; password: string },
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: express.Response,
   ) {
     const user = await this.authService.register(
       body.username,
@@ -100,7 +100,7 @@ export class AuthController {
   }
 
   @Post('logout')
-  async logout(@Res({ passthrough: true }) res: Response) {
+  async logout(@Res({ passthrough: true }) res: express.Response) {
     res.clearCookie(SESSION_COOKIE_NAME);
     res.clearCookie(GUEST_COOKIE_NAME);
     return { status: 'success' };
@@ -108,8 +108,8 @@ export class AuthController {
 
   @Post('delete-guest')
   async deleteGuest(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
+    @Req() req: express.Request,
+    @Res({ passthrough: true }) res: express.Response,
   ) {
     const userId = req.cookies?.[SESSION_COOKIE_NAME];
     if (userId) {
